@@ -2,97 +2,37 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff0f6">
-  <meta name="description" content="Um presentinho feito com carinho para Ana Maria.">
-  <title>Um presentinho para Ana Maria ♡</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#21121f">
+  <title>Um presente para Ana Maria</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="petals" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="Início">feito com carinho <span>♡</span></a>
-    <button class="music-toggle" id="musicToggle" type="button" aria-pressed="false">♫ tocar musiquinha</button>
-  </header>
-
   <main>
-    <section class="hero section" id="inicio">
-      <div class="hero-flower flower-one" aria-hidden="true">✿</div>
-      <div class="hero-flower flower-two" aria-hidden="true">✿</div>
-      <p class="eyebrow">uma coisinha só sua</p>
-      <h1>Oi, Ana Maria<span class="pink"> ♡</span></h1>
-      <p class="hero-copy">Fiz uma coisinha pra você.<br>Espero que ela deixe seu dia um pouquinho mais bonito.</p>
-      <button class="primary-btn" id="openLetter" type="button">abrir meu presentinho <span>✿</span></button>
-      <div class="scroll-hint">tem mais coisinhas aqui embaixo ↓</div>
-    </section>
-
-    <section class="letter-section section" id="cartinha">
-      <div class="section-heading">
-        <span class="tiny-flower">❀</span>
-        <p class="eyebrow">um recadinho</p>
-        <h2>Uma cartinha pra você</h2>
-      </div>
-      <article class="letter-card" id="letterCard">
-        <div class="letter-stamp">para<br><strong>Ana Maria</strong> ♡</div>
-        <p>Oi, Ana Maria! 🌷</p>
-        <p>Eu queria te dar uma coisinha diferente, então fiz essa página pensando em você. Não é nada grandioso, mas cada detalhe foi colocado com carinho.</p>
-        <p>Gosto de conversar com você e de descobrir, aos pouquinhos, as coisinhas que fazem você ser você. E, bom… você tem um jeitinho especial de deixar uma conversa mais legal. 💗</p>
-        <p>Então aqui vai um pequeno lembrete: espero que você sorria hoje — e, se esse presentinho tiver alguma coisa a ver com isso, já valeu a pena.</p>
-        <p class="signature">Com carinho,<br><span>alguém que queria te fazer sorrir ♡</span></p>
-      </article>
-      <p class="soft-note">ps.: sim, eu fiz uma página inteira só pra te ver sorrir. talvez eu seja um pouquinho bobo assim. 🌸</p>
-    </section>
-
-    <section class="counter-section section">
-      <div class="section-heading">
-        <span class="tiny-flower">✿</span>
-        <p class="eyebrow">desde que a gente se conheceu</p>
-        <h2>Olha só quanto tempo…</h2>
-        <p class="section-copy">Cada conversa é uma chance de descobrir algo novo.</p>
-      </div>
-      <div class="counter-card">
-        <div class="counter-number" id="daysCount">♡</div>
-        <div class="counter-label" id="counterLabel">dias desde que nos conhecemos</div>
-        <p class="counter-footnote">e ainda tem muita conversa pela frente ✨</p>
-      </div>
-    </section>
-
-    <section class="game-section section">
-      <div class="section-heading">
-        <span class="tiny-flower">♡</span>
-        <p class="eyebrow">um mini joguinho</p>
-        <h2>Encontre as florzinhas</h2>
-        <p class="section-copy">Toque nas flores escondidas. Será que você encontra todas?</p>
-      </div>
-      <div class="game-board" id="gameBoard" aria-label="Jogo de encontrar flores"></div>
-      <p class="game-status" id="gameStatus" aria-live="polite">Você encontrou 0 de 3 florzinhas 🌷</p>
-      <button class="secondary-btn" id="resetGame" type="button">jogar de novo ↻</button>
-    </section>
-
-    <section class="surprise-section section" id="surpresa">
-      <div class="surprise-card">
-        <div class="surprise-icon" aria-hidden="true">🎀</div>
-        <p class="eyebrow">última coisinha, prometo</p>
-        <h2>Tem uma surpresa pra você</h2>
-        <p>Mas ela só aparece se você apertar o botão… 👀</p>
-        <button class="primary-btn" id="surpriseBtn" type="button">tô curiosa! ✨</button>
-        <div class="secret-message" id="secretMessage" hidden>
-          <span class="big-heart">♡</span>
-          <p>Pronto, agora posso dizer: espero que a gente continue se conhecendo, rindo das nossas besteiras e criando lembranças bonitas, no nosso tempo. 💗</p>
-          <p class="secret-small">e se você sorriu lendo isso, missão cumprida 🌷</p>
+    <header><h1>Para Ana Maria</h1></header>
+    <div class="viewport" tabindex="0" role="region" aria-label="Presente em 3D. Use as setas para girar e mais ou menos para aproximar.">
+      <div class="dust" aria-hidden="true"></div>
+      <div class="camera">
+        <div class="world">
+          <div class="plinth" aria-hidden="true"></div>
+          <div class="wall front" aria-hidden="true"></div><div class="wall back" aria-hidden="true"></div>
+          <div class="wall right" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div>
+          <div class="floor" aria-hidden="true"></div>
+          <div class="bouquet" aria-hidden="true"></div>
+          <div class="hinge" aria-hidden="true"><div class="lid"></div><div class="lid-rim"></div><div class="bow"><i></i><i></i><b></b></div></div>
+          <button class="lock" aria-label="Abrir a caixa">♡</button>
+          <button class="envelope" aria-label="Ler o bilhete" hidden>♥</button>
+          <div class="heart-fountain" aria-hidden="true"></div>
         </div>
       </div>
-    </section>
+    </div>
   </main>
-
-  <footer>
-    <div>feito com carinho e um pouquinho de vergonha <span>♡</span></div>
-    <small>para Ana Maria · um presentinho digital</small>
-  </footer>
-
-  <audio id="backgroundMusic" loop preload="none">
-    <source src="music.mp3" type="audio/mpeg">
-  </audio>
-  <script src="script.js"></script>
+  <dialog aria-labelledby="note-title">
+    <form method="dialog"><button aria-label="Fechar o bilhete">×</button></form>
+    <span class="seal" aria-hidden="true">♥</span>
+    <h2 id="note-title">Para você, Ana Maria</h2>
+    <p id="message">Espero que a gente continue se conhecendo, rindo das nossas besteiras e criando lembranças bonitas, no nosso tempo. E se você sorriu lendo isso, missão cumprida ♡</p>
+  </dialog>
 </body>
 </html>

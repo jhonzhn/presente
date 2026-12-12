@@ -1,124 +1,168 @@
-// Personalize esta data com o dia em que vocês se conheceram (AAAA-MM-DD).
-// Exemplo: const conhecemosEm = "2026-10-20";
-const conhecemosEm = ""; // deixe vazio até definir a data
+"use strict";
+const view = document.querySelector(".viewport");
+const world = document.querySelector(".world");
+const lock = document.querySelector(".lock");
+const envelope = document.querySelector(".envelope");
+const dialog = document.querySelector("dialog");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const message = document.querySelector("#message");
+const dedication = message.textContent;
+const bouquet = document.querySelector(".bouquet");
+const colors = [["#ffc7d9","#ce577c"],["#ffd7b5","#dc8f88"],["#e3c3ea","#a677b2"]];
 
-const openLetter = document.getElementById("openLetter");
-const letterCard = document.getElementById("letterCard");
-openLetter.addEventListener("click", () => {
-  letterCard.scrollIntoView({ behavior: "smooth", block: "center" });
-  letterCard.animate(
-    [{ transform: "translateY(8px)", boxShadow: "0 0 0 rgba(181,91,133,0)" },
-     { transform: "translateY(0)", boxShadow: "0 18px 55px rgba(181,91,133,.16)" }],
-    { duration: 700, easing: "ease-out" }
-  );
+for (let n = 0; n < 21; n++) {
+  const stem = document.createElement("span");
+  stem.className = "stem";
+  const radius = Math.sqrt(n / 20);
+  stem.style.setProperty("--start", (0.62 + (n % 7) * 0.095) + "s");
+  stem.style.setProperty("--angle", n * 137.5 + "deg");
+  stem.style.setProperty("--tilt", radius * 30 + "deg");
+  stem.style.setProperty("--height", (123 - radius * 18 + 5 * Math.sin(n * 2)) + "px");
+  const [rim, color] = colors[n % colors.length];
+  stem.style.setProperty("--rim", rim);
+  stem.style.setProperty("--color", color);
+  const bud = document.createElement("span");
+  bud.className = "bud";
+  for (let side = 0; side < 6; side++) {
+    const petal = document.createElement("i");
+    petal.style.setProperty("--petal", side * 60 + "deg");
+    bud.appendChild(petal);
+  }
+  stem.appendChild(bud);
+  bouquet.appendChild(stem);
+}
+const fountain = document.querySelector(".heart-fountain");
+for (let n = 0; n < 18; n++) {
+  const heart = document.createElement("i");
+  const angle = n * Math.PI * 2 / 18;
+  const spread = 58 + (n % 4) * 15;
+  heart.textContent = "♥";
+  heart.style.setProperty("--x", Math.cos(angle) * spread + "px");
+  heart.style.setProperty("--z", Math.sin(angle) * spread + "px");
+  heart.style.setProperty("--rise", -(120 + (n % 5) * 17) + "px");
+  heart.style.setProperty("--size", (12 + n % 4 * 3) + "px");
+  heart.style.setProperty("--start", (1.15 + n * .18) + "s");
+  fountain.appendChild(heart);
+}
+
+const dust = document.querySelector(".dust");
+for (let n = 0; n < 72; n++) {
+  const speck = document.createElement("i");
+  const kind = n < 12 ? "petal" : n < 20 ? "heart" : n < 32 ? "bokeh" : "glint";
+  speck.className = kind;
+  if (kind === "heart") speck.textContent = "♥";
+  const duration = (kind === "glint" ? 24 : 13) + Math.random() * 12;
+  speck.style.setProperty("--x", Math.random() * 100 + "%");
+  speck.style.setProperty("--y", Math.random() * 100 + "%");
+  speck.style.setProperty("--size", (kind === "glint" ? 1 + Math.random() * 2 : 5 + Math.random() * 10) + "px");
+  speck.style.setProperty("--duration", duration + "s");
+  speck.style.setProperty("--delay", -Math.random() * duration + "s");
+  speck.style.setProperty("--drift", (Math.random() - .5) * 110 + "px");
+  dust.appendChild(speck);
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+let yaw, pitch, zoom;
+function renderCamera() {
+  pitch = clamp(pitch, -70, -3);
+  zoom = clamp(zoom, .65, 1.8);
+  world.style.setProperty("--pitch", pitch + "deg");
+  world.style.setProperty("--yaw", yaw + "deg");
+  world.style.setProperty("--zoom", zoom);
+}
+function resetCamera() {
+  yaw = -24;
+  pitch = -16;
+  zoom = 1;
+  renderCamera();
+}
+resetCamera();
+view.addEventListener("wheel", event => {
+  event.preventDefault();
+  zoom *= Math.exp(-clamp(event.deltaY, -150, 150) * .002);
+  renderCamera();
+}, { passive: false });
+view.addEventListener("keydown", event => {
+  switch (event.key) {
+    case "ArrowLeft": yaw -= 8; break;
+    case "ArrowRight": yaw += 8; break;
+    case "ArrowUp": pitch -= 5; break;
+    case "ArrowDown": pitch += 5; break;
+    case "+": case "=": zoom *= 1.1; break;
+    case "-": zoom /= 1.1; break;
+    case "Home": resetCamera(); break;
+    default: return;
+  }
+  event.preventDefault();
+  renderCamera();
 });
 
-const music = document.getElementById("backgroundMusic");
-const musicToggle = document.getElementById("musicToggle");
-musicToggle.addEventListener("click", async () => {
-  if (music.paused) {
-    try {
-      await music.play();
-      musicToggle.textContent = "♫ pausar musiquinha";
-      musicToggle.setAttribute("aria-pressed", "true");
-    } catch {
-      musicToggle.textContent = "adicione music.mp3 primeiro ♡";
-    }
-  } else {
-    music.pause();
-    musicToggle.textContent = "♫ tocar musiquinha";
-    musicToggle.setAttribute("aria-pressed", "false");
-  }
+const pointers = new Map();
+let dragged = false;
+function fingerDistance() {
+  const [a,b] = pointers.values();
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+view.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  if (!pointers.size) dragged = false;
+  const x = event.clientX, y = event.clientY;
+  pointers.set(event.pointerId, { x, y, startX:x, startY:y });
+  event.target.setPointerCapture(event.pointerId);
+  if (pointers.size > 1) dragged = true;
 });
-
-const daysCount = document.getElementById("daysCount");
-const counterLabel = document.getElementById("counterLabel");
-if (conhecemosEm && /^\d{4}-\d{2}-\d{2}$/.test(conhecemosEm)) {
-  const start = new Date(`${conhecemosEm}T00:00:00`);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (!Number.isNaN(start.getTime()) && start <= today) {
-    const days = Math.floor((today - start) / 86400000);
-    daysCount.textContent = days;
-    counterLabel.textContent = days === 1 ? "dia desde que nos conhecemos" : "dias desde que nos conhecemos";
-  } else {
-    daysCount.textContent = "♡";
-    counterLabel.textContent = "coloque a data em que vocês se conheceram";
+view.addEventListener("pointermove", event => {
+  const point = pointers.get(event.pointerId);
+  if (!point) return;
+  const previous = pointers.size === 2 ? fingerDistance() : 0;
+  const dx = event.clientX - point.x, dy = event.clientY - point.y;
+  point.x = event.clientX;
+  point.y = event.clientY;
+  if (previous > 0) zoom *= fingerDistance() / previous;
+  if (pointers.size === 1) {
+    if (Math.hypot(point.x - point.startX, point.y - point.startY) > 4) dragged = true;
+    if (dragged) { yaw += dx * .45; pitch -= dy * .28; }
   }
-} else {
-  daysCount.textContent = "♡";
-  counterLabel.textContent = "coloque a data em que vocês se conheceram";
-}
-
-const gameBoard = document.getElementById("gameBoard");
-const gameStatus = document.getElementById("gameStatus");
-const resetGame = document.getElementById("resetGame");
-let foundFlowers = new Set();
-let flowerLocations = [];
-const tiles = ["🌷", "🌸", "🌼", "♡", "✿", "♡", "🌷", "❀", "♡"];
-
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
-function setupGame() {
-  foundFlowers = new Set();
-  flowerLocations = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3);
-  gameBoard.innerHTML = "";
-  tiles.forEach((_, index) => {
-    const button = document.createElement("button");
-    button.className = "flower-tile";
-    button.type = "button";
-    button.textContent = "？";
-    button.setAttribute("aria-label", `Flor escondida ${index + 1}`);
-    button.addEventListener("click", () => {
-      if (button.disabled) return;
-      if (flowerLocations.includes(index)) {
-        button.textContent = "🌸";
-        button.classList.add("found");
-        button.disabled = true;
-        foundFlowers.add(index);
-        gameStatus.textContent = foundFlowers.size === 3
-          ? "Você encontrou todas! Você desbloqueou um sorriso? 💗"
-          : `Boa! Você encontrou ${foundFlowers.size} de 3 florzinhas 🌷`;
-        if (foundFlowers.size === 3) showerPetals(18);
-      } else {
-        button.textContent = "♡";
-        button.disabled = true;
-        gameStatus.textContent = `Quase! Você encontrou ${foundFlowers.size} de 3 florzinhas 🌷`;
-      }
-    });
-    gameBoard.appendChild(button);
-  });
-  gameStatus.textContent = "Você encontrou 0 de 3 florzinhas 🌷";
-}
-resetGame.addEventListener("click", setupGame);
-setupGame();
-
-const surpriseBtn = document.getElementById("surpriseBtn");
-const secretMessage = document.getElementById("secretMessage");
-surpriseBtn.addEventListener("click", () => {
-  secretMessage.hidden = false;
-  surpriseBtn.textContent = "surpresa desbloqueada ♡";
-  surpriseBtn.disabled = true;
-  showerPetals(24);
+  renderCamera();
 });
-
-function showerPetals(amount = 12) {
-  const symbols = ["♡", "✿", "❀", "♥"];
-  for (let i = 0; i < amount; i++) {
-    const petal = document.createElement("span");
-    petal.className = "petal";
-    petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    petal.style.left = `${Math.random() * 100}vw`;
-    petal.style.animationDuration = `${3 + Math.random() * 3}s`;
-    petal.style.fontSize = `${12 + Math.random() * 18}px`;
-    document.body.appendChild(petal);
-    setTimeout(() => petal.remove(), 6500);
-  }
+for (const name of ["pointerup","pointercancel","lostpointercapture"]) {
+  view.addEventListener(name, event => pointers.delete(event.pointerId));
 }
-// Uma chuva discreta de corações ao entrar, sem atrapalhar a leitura.
-setTimeout(() => showerPetals(8), 900);
+view.addEventListener("click", event => {
+  if (dragged && event.detail) { event.preventDefault(); event.stopPropagation(); }
+}, true);
+
+let state = "closed";
+let writer;
+function interact() {
+  if (state === "opening") return;
+  if (state === "closed") {
+    state = "opening";
+    world.classList.add("open");
+    lock.hidden = true;
+    setTimeout(() => {
+      state = "open";
+      envelope.hidden = false;
+    }, reduced.matches ? 0 : 3250);
+    return;
+  }
+  if (dialog.open) return;
+  dialog.showModal();
+  if (reduced.matches) return;
+  let end = 0;
+  message.setAttribute("aria-label", dedication);
+  message.textContent = "";
+  writer = setInterval(() => {
+    end += 2;
+    message.textContent = dedication.slice(0, end);
+    if (end >= dedication.length) clearInterval(writer);
+  }, 22);
+}
+dialog.addEventListener("close", () => {
+  clearInterval(writer);
+  message.textContent = dedication;
+});
+world.addEventListener("click", event => {
+  if (event.target.closest(".lock, .envelope") ||
+      (state === "closed" && event.target.closest(".wall, .hinge"))) interact();
+});

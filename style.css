@@ -6,7 +6,7 @@ h1 {font-size:clamp(26px,5vw,46px);margin:0;color:#ffe4d7}
 .viewport {position:relative;isolation:isolate;flex:1;min-height:345px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
 .viewport:active {cursor:grabbing}
 .camera {position:absolute;inset:0;perspective:840px}
-.world {position:absolute;left:calc(50% - 68px);top:calc(55% - 22px);width:136px;height:100px;transform:scale(var(--zoom,1)) rotateX(var(--pitch,-16deg)) rotateY(var(--yaw,-24deg))}
+.world {position:absolute;left:calc(50% - 68px);top:calc(55% - 22px);width:136px;height:100px;will-change:transform;transform:scale(1) rotateX(-16deg) rotateY(-24deg)}
 .world,.bouquet,.stem,.bud,.hinge,.bow,.heart-fountain {transform-style:preserve-3d}
 .wall,.floor,.hinge,.lid,.lid-rim,.plinth {position:absolute}
 .wall::before,.wall::after {content:"♥";position:absolute;left:13%;top:28%;color:#ffbdd4;text-shadow:0 2px #a34265;font-size:16px}
@@ -41,7 +41,8 @@ main {
 header {position:absolute; inset:0 0 auto; padding:clamp(16px,4vh,40px); text-align:center; z-index:1; pointer-events:none}
 .dust i {position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);animation:airborne var(--duration) var(--delay) ease-in-out infinite alternate}
 .dust .glint,.dust .bokeh {border-radius:50%;background:#ffeed7;box-shadow:0 0 5px #ffd5bd;opacity:.65}
-.dust .bokeh {background:#ffc8d7;filter:blur(3px);opacity:.19}
+.dust .bokeh {background:radial-gradient(circle,#ffc8d766,transparent 72%);box-shadow:none;opacity:.45}
+.dust .glint {animation:none}
 .dust .heart {font:var(--size) Georgia,serif;color:#e2a2b1;opacity:.42}
 .dust .petal {border-radius:90% 8% 80% 20%;background:linear-gradient(135deg,#ffa5b4,#c64461 49%,#85223f 60%,#531f36);animation-name:tumble;opacity:.8}
 @keyframes airborne {from{transform:translate(0,2vh)}to{transform:translate(var(--drift),-10vh);opacity:.28}}

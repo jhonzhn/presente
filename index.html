@@ -9,18 +9,33 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <audio id="music" src="amor.mp3" autoplay loop preload="auto"></audio>
   <main>
-    <header><h1>Para Ana Maria</h1></header>
     <div class="viewport" tabindex="0" role="region" aria-label="Presente em 3D. Use as setas para girar e mais ou menos para aproximar.">
       <div class="dust" aria-hidden="true"></div>
-      <div class="camera">
-        <div class="world">
-          <div class="plinth" aria-hidden="true"></div>
-          <div class="wall front" aria-hidden="true"></div><div class="wall back" aria-hidden="true"></div>
+      <div class="camera pedestal-layer" aria-hidden="true">
+        <div class="camera-pose"><div class="plinth"></div></div>
+      </div>
+      <div class="camera gift-layer">
+        <div class="world camera-pose">
+          <div class="ambience" aria-hidden="true"></div>
+          <div class="wall front" aria-hidden="true"><span class="ribbon-glint"></span></div><div class="wall back" aria-hidden="true"></div>
           <div class="wall right" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div>
           <div class="floor" aria-hidden="true"></div>
+          <div class="box-rim" aria-hidden="true"></div>
+          <div class="lining front" aria-hidden="true"></div><div class="lining back" aria-hidden="true"></div>
+          <div class="lining right" aria-hidden="true"></div><div class="lining left" aria-hidden="true"></div>
+          <div class="tissue" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
           <div class="bouquet" aria-hidden="true"></div>
-          <div class="hinge" aria-hidden="true"><div class="lid"></div><div class="lid-rim"></div><div class="bow"><i></i><i></i><b></b></div></div>
+          <div class="hinge" aria-hidden="true">
+            <div class="lid"></div>
+            <div class="lid-lining"></div>
+            <i class="lid-edge edge-front"></i><i class="lid-edge edge-back"></i>
+            <i class="lid-edge edge-left"></i><i class="lid-edge edge-right"></i>
+            <div class="bow"><i></i><i></i><b></b></div>
+          </div>
           <button class="lock" aria-label="Abrir a caixa">♡</button>
           <button class="envelope" aria-label="Ler o bilhete" hidden>♥</button>
           <div class="heart-fountain" aria-hidden="true"></div>

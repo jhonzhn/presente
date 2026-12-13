@@ -1,29 +1,31 @@
 * {box-sizing:border-box}
-:root {color-scheme:dark;--depth:68px;--gold:linear-gradient(90deg,#98652c,#ffe4a2 38%,#c4984b 72%,#805126)}
+:root {color-scheme:dark;--depth:68px;--gold:linear-gradient(90deg,#6e4525,#e2b974 24%,#fff3cc 39%,#c69448 58%,#79502b 85%,#eacf94)}
 body {margin:0;background:#21121f;color:#fff1ea;font-family:system-ui,sans-serif}
-h1,h2 {font-family:Georgia,serif;font-weight:400}
-h1 {font-size:clamp(26px,5vw,46px);margin:0;color:#ffe4d7}
+h2 {font-family:Georgia,serif;font-weight:400}
 .viewport {position:relative;isolation:isolate;flex:1;min-height:345px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
 .viewport:active {cursor:grabbing}
 .camera {position:absolute;inset:0;perspective:840px}
-.world {position:absolute;left:calc(50% - 68px);top:calc(55% - 22px);width:136px;height:100px;will-change:transform;transform:scale(1) rotateX(-16deg) rotateY(-24deg)}
-.world,.bouquet,.stem,.bud,.hinge,.bow,.heart-fountain {transform-style:preserve-3d}
-.wall,.floor,.hinge,.lid,.lid-rim,.plinth {position:absolute}
+/* Composite the pedestal first so it cannot split the box faces at grazing angles. */
+.pedestal-layer {z-index:0;pointer-events:none}
+.gift-layer {z-index:1}
+.camera-pose {position:absolute;left:calc(50% - 68px);top:calc(55% - 22px);width:136px;height:108px;will-change:transform;transform:scale(1.18) rotateX(-16deg) rotateY(-24deg)}
+.camera-pose,.bouquet,.stem,.bud,.hinge,.bow,.heart-fountain {transform-style:preserve-3d}
+.wall,.floor,.hinge,.lid,.lid-lining,.lid-edge,.plinth {position:absolute}
 .wall::before,.wall::after {content:"♥";position:absolute;left:13%;top:28%;color:#ffbdd4;text-shadow:0 2px #a34265;font-size:16px}
 .wall::after {left:75%;top:62%;color:#e08bb7}
 .front {transform:translateZ(68px)} .back {transform:rotateY(180deg) translateZ(68px)}
 .left {transform:rotateY(-90deg) translateZ(68px)} .right {transform:rotateY(90deg) translateZ(68px)}
-.floor {width:136px;height:136px;top:32px;background:#b54870;transform:rotateX(90deg)}
-.hinge {top:-2px;left:-3px;width:142px;height:142px;transform-origin:50% 0;transform:translateZ(-70px) rotateX(90deg);transition:transform 1.25s cubic-bezier(.22,.7,.18,1)}
-.open .hinge {transform:translateZ(-70px) rotateX(194deg)}
-.bow {position:absolute;left:50%;top:50%;transform:rotateX(-65deg)}
+.floor {width:122px;height:122px;left:7px;top:45px;background:#b54870;transform:rotateX(90deg)}
+.hinge {--lid-depth:18px;top:-2px;left:-3px;width:142px;height:142px;transform-origin:50% 0;transform:translateZ(-70px) rotateX(90deg);transition:transform 1.25s cubic-bezier(.22,.7,.18,1)}
+.open .hinge {transform:translateZ(-83px) rotateX(306deg)}
+.bow {position:absolute;left:50%;top:50%;transform:translateZ(var(--lid-depth)) rotateX(-65deg)}
 .bow i+i {right:auto;left:-2px;transform:scaleX(-1) rotate(20deg)}
 .bow b {position:absolute;left:-7px;top:-7px;width:14px;height:13px;border-radius:40%;background:var(--gold)}
 .plinth {top:calc(100% - 128px);left:-62px;width:260px;height:260px;border-radius:50%;transform:rotateX(90deg);background:radial-gradient(ellipse at 43% 48%,#b64e7b,#ef9db4 70%,#91496a);border:4px solid #caa66c;box-shadow:0 0 20px #ffe4ab33}
 .lock,.envelope {position:absolute;cursor:pointer}
 .lock {left:54px;top:2px;width:28px;height:34px;border:1px solid #b98846;border-radius:5px;background:var(--gold);color:#6d2443;font:24px Georgia;transform:translateZ(70px)}
-.envelope {top:-34px;left:84px;width:46px;height:33px;background:linear-gradient(32deg,transparent 48%,#c9ae86 50%,transparent 53%) left top/51% 67% no-repeat,linear-gradient(-32deg,transparent 48%,#c9ae86 50%,transparent 53%) right top/51% 67% no-repeat,#fff0d8;color:#a94360;border:1px solid #b99e77;transform:translateZ(45px) rotate(8deg)}
-.dust {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.envelope {top:-33px;left:80px;transform-origin:50% -24px;width:46px;height:33px;background:linear-gradient(32deg,transparent 48%,#c9ae86 50%,transparent 53%) left top/51% 67% no-repeat,linear-gradient(-32deg,transparent 48%,#c9ae86 50%,transparent 53%) right top/51% 67% no-repeat,#fff0d8;color:#a94360;border:1px solid #b99e77;transform:translateZ(54px) rotate(6deg)}
+.dust {position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
 button {font:inherit}
 :focus-visible {outline:3px solid #ffe2a2;outline-offset:3px}
 dialog {color-scheme:light;width:min(86vw,425px);padding:34px;color:#543746;text-align:center;background:#fff7e7;border:5px double #d3b68c;border-radius:12px;box-shadow:0 20px 50px #180e1c66}
@@ -38,12 +40,9 @@ main {
   background:radial-gradient(ellipse at 50% 82%,#85334f60,transparent 32%),
              radial-gradient(ellipse at 47% 43%,#612237 0%,#351320 42%,#130c14 79%,#100a10);
 }
-header {position:absolute; inset:0 0 auto; padding:clamp(16px,4vh,40px); text-align:center; z-index:1; pointer-events:none}
 .dust i {position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);animation:airborne var(--duration) var(--delay) ease-in-out infinite alternate}
-.dust .glint,.dust .bokeh {border-radius:50%;background:#ffeed7;box-shadow:0 0 5px #ffd5bd;opacity:.65}
+.dust .bokeh {border-radius:50%;background:#ffeed7;box-shadow:0 0 5px #ffd5bd;opacity:.65}
 .dust .bokeh {background:radial-gradient(circle,#ffc8d766,transparent 72%);box-shadow:none;opacity:.45}
-.dust .glint {animation:none}
-.dust .heart {font:var(--size) Georgia,serif;color:#e2a2b1;opacity:.42}
 .dust .petal {border-radius:90% 8% 80% 20%;background:linear-gradient(135deg,#ffa5b4,#c64461 49%,#85223f 60%,#531f36);animation-name:tumble;opacity:.8}
 @keyframes airborne {from{transform:translate(0,2vh)}to{transform:translate(var(--drift),-10vh);opacity:.28}}
 @keyframes tumble {0%{transform:translate(0,-15vh) rotate(-45deg) scaleX(.55)}55%{transform:translate(var(--drift),3vh) rotate(46deg)}100%{transform:translate(0,18vh) rotate(130deg) scaleX(.36)}}
@@ -51,31 +50,47 @@ header {position:absolute; inset:0 0 auto; padding:clamp(16px,4vh,40px); text-al
 .world:not(.open) :is(.wall,.hinge){cursor:pointer}
 
 .world {
-  --ribbon: linear-gradient(90deg, transparent 41%, #a17341 41%, #dcba83 44%, #ffe5b8 49%, #d8af77 55%, #90643b 58%, transparent 58%);
+  --sheen:linear-gradient(122deg,transparent 16%,#ffcedb20 29%,#ffe7f13b 32%,#ffd2e010 35%,transparent 51%);
+  --ribbon: linear-gradient(90deg, transparent 41%, #674020 41%, #e0b371 44%, #fff3cc 48%, #f0cc93 50%, #a17039 55%, #624020 58%, transparent 58%);
 }
 .wall {
-  inset:0; border:1px solid #ad4966;
-  background:var(--ribbon),linear-gradient(130deg,var(--paper,#cf5578),var(--fold,#8e294f));
+  inset:0; border:1px solid #e59cb6; box-shadow:inset 0 1px #ffdce351,inset -1px -2px #240c2359;
+  background:var(--ribbon),var(--sheen),linear-gradient(130deg,var(--paper,#ffb7ce),var(--fold,#ed88ad));
 }
-.right {--paper:#ac3d67;--fold:#752447}
-.left {--paper:#df728d;--fold:#a83b63}
-.back {--paper:#c44c75;--fold:#922849}
+.right {--paper:#f4a0be;--fold:#db83a4}
+.left {--paper:#ffcade;--fold:#f49cbb}
+.back {--paper:#fbaec7;--fold:#e38dad}
 .lid {
-  inset:0; border:1px solid #f5b2bb;
-  background:var(--ribbon),linear-gradient(0deg,transparent 43%,#c9a271 43%,#ffe0ad 49%,#c69f70 56%,transparent 56%),linear-gradient(125deg,#f9bec5,#dc829e 60%,#bc6687);
+  inset:0; transform:translateZ(var(--lid-depth)); border:1px solid #ffe1eb;
+  background:var(--ribbon),linear-gradient(0deg,transparent 43%,#c9a271 43%,#ffe0ad 49%,#c69f70 56%,transparent 56%),var(--sheen),linear-gradient(135deg,#ffdae6,#ffc0d5 52%,#f0a2c0);
 }
-.lid-rim {inset:auto 0 0;height:11px;transform-origin:bottom;transform:rotateX(90deg);background:var(--ribbon),#b85b7a}
-.bow i {position:absolute;bottom:0;right:-2px;width:39px;height:24px;border:5px solid #f3d4a0;border-radius:65% 65% 7% 70%;box-shadow:inset 0 1px #93683e,0 2px #ad814d;transform:rotate(20deg)}
+.lid-lining {
+  inset:0; border:3px double #e7abbd;
+  background:radial-gradient(ellipse at 45% 38%,#fff0eb,#f6c4d2 68%,#eeb1c5);
+}
+.lid-edge {background:linear-gradient(90deg,#f2aec6,#e594b2);border:1px solid #dc91aa}
+.edge-front,.edge-back {
+  left:0;width:100%;height:var(--lid-depth);transform-origin:top;
+  transform:rotateX(90deg);background:var(--ribbon),linear-gradient(#ecabc1,#f7bfd1);
+}
+.edge-front {top:100%}
+.edge-back {top:0}
+.edge-left,.edge-right {
+  top:0;height:100%;width:var(--lid-depth);transform-origin:left;transform:rotateY(-90deg);
+}
+.edge-left {left:0}
+.edge-right {left:100%}
+.bow i {position:absolute;bottom:0;right:-2px;width:39px;height:24px;border:5px solid #e6be80;border-color:#fff5d5 #b07c40 #926034 #f3cf93;border-radius:65% 65% 7% 70%;box-shadow:inset 0 1px #93683e,0 2px #ad814d;transform:rotate(20deg)}
 .bow i+i {right:auto;left:-2px;transform:scaleX(-1) rotate(20deg)}
 .floor {background:radial-gradient(ellipse at center,#cb7190,#762a4d)}
 .bouquet,.heart-fountain {position:absolute;left:50%;top:38%;pointer-events:none}
 .stem {
-  position:absolute;bottom:0;left:-2px;width:3px;height:1px;
+  position:absolute;bottom:0;left:-2px;width:3px;height:var(--height);
   background:linear-gradient(90deg,#2d6150,#94bd8f);transform-origin:bottom;
-  transform:rotateY(var(--angle)) rotateZ(var(--tilt));
-  transition:height 1.55s var(--start) cubic-bezier(.24,.59,.28,1);
+  transform:rotateY(var(--angle)) rotateZ(var(--tilt)) scaleY(.008);
+  transition:transform 1.55s var(--start) cubic-bezier(.24,.59,.28,1);
 }
-.open .stem {height:var(--height)}
+.open .stem {transform:rotateY(var(--angle)) rotateZ(var(--tilt)) scaleY(1)}
 .stem::before,.stem::after {
   content:"";position:absolute;bottom:21%;right:0;width:12px;height:44%;
   border-radius:0 100% 0 100%;background:linear-gradient(65deg,#376a56,#94b68a);
@@ -114,4 +129,116 @@ header {position:absolute; inset:0 0 auto; padding:clamp(16px,4vh,40px); text-al
 }
 @media(prefers-reduced-motion:reduce) {
   .open .heart-fountain i:nth-child(3n) {opacity:.72;transform:translate3d(var(--x),var(--rise),var(--z))}
+}
+
+/* A short golden thread carries the note from the forward-facing stem. */
+.envelope::before {
+  content:""; position:absolute; bottom:100%; left:50%; height:24px; width:1.5px;
+  background:linear-gradient(90deg,#906535,#ffdf98); pointer-events:none;
+}
+.envelope::after {
+  content:""; position:absolute; left:calc(50% - 2px); top:1px; width:4px; height:4px;
+  border-radius:50%; background:#ae804b; box-shadow:0 0 0 1px #ffe0a1;
+}
+.open .heart-fountain .near-heart {animation-duration:6.4s;color:#ffb6cb}
+@media(prefers-reduced-motion:no-preference) {
+  .envelope:not([hidden]) {animation:hang-note 2s ease-in-out both}
+  @keyframes hang-note {
+    0% {opacity:0;transform:translateZ(54px) rotate(-16deg)}
+    27% {opacity:1;transform:translateZ(54px) rotate(15deg)}
+    52% {transform:translateZ(54px) rotate(0deg)}
+    76% {transform:translateZ(54px) rotate(9deg)}
+    100% {transform:translateZ(54px) rotate(6deg)}
+  }
+  .world:not(.open) .ribbon-glint {
+    position:absolute; inset:0 42% 0 41%; pointer-events:none;
+    background:linear-gradient(110deg,transparent 32%,#fff7d8b3 48%,transparent 63%) no-repeat;
+    background-size:50% 100%; animation:ribbon-glint 1.35s ease-out both;
+  }
+  @keyframes ribbon-glint {from{background-position:-100% 0}to{background-position:200% 0}}
+  dialog[open] {animation:unfold-note .45s ease-out}
+  @keyframes unfold-note {from{opacity:0;transform:translateY(8px) rotate(-1deg)}}
+}
+dialog {
+  background:repeating-linear-gradient(8deg,transparent 0 3px,#bba17c0a 3px 4px),
+             radial-gradient(ellipse at 45% 30%,#fffdf5,#faeed8);
+  border:1px solid #d5bc92; border-radius:5px;
+  box-shadow:inset 0 0 0 5px #fff8e8,inset 0 0 0 6px #d6bf9d,0 18px 65px #130b1d80;
+}
+dialog h2 {font-style:italic;color:#7e304b}
+dialog form button {min-width:36px;min-height:36px}
+.seal {
+  background:radial-gradient(circle at 37% 28%,#bc5268,#82283f 72%);
+  border:3px double #d67e88;border-radius:48% 52% 45% 49%;
+  box-shadow:inset 1px 1px 2px #f9a0a8,1px 2px 3px #62322455;text-shadow:0 1px #511b28;
+}
+
+/* The lip meets four inset velvet panels, including on the far side of the box. */
+.box-rim {
+  position:absolute; left:0; top:-68px; width:136px; height:136px;
+  transform:rotateX(90deg); border:7px solid #94445c;
+  border-color:#ffbfd2 #eda5bd #ffcddd #e598b2;
+  outline:1px solid #d29499; outline-offset:-1px; pointer-events:none;
+}
+.lining {
+  position:absolute; top:0; bottom:1px; left:7px; right:7px;
+  background:linear-gradient(#e09ab2,#cb839e 15%,#b56e8a 92%); pointer-events:none;
+}
+.lining.front {transform:translateZ(61px)}
+.lining.back {transform:rotateY(180deg) translateZ(61px)}
+.lining.right {transform:rotateY(90deg) translateZ(61px)}
+.lining.left {transform:rotateY(-90deg) translateZ(61px)}
+
+/* Folded tissue sits at the root of the stems, below the top of the box. */
+.tissue {
+  position:absolute; left:7px; top:calc(38% - 61px); width:122px; height:122px; overflow:hidden;
+  transform:rotateX(90deg); pointer-events:none;
+  background:radial-gradient(ellipse at center,#ac7971,#dbada0 46%,#b48077 85%,#99695e);
+}
+.tissue i {
+  position:absolute; left:32%; bottom:50%; width:36%; height:48%;
+  transform-origin:50% 100%; transform:rotate(var(--turn,0deg)) rotateX(-19deg);
+  clip-path:polygon(49% 100%,2% 41%,12% 8%,40% 15%,63% 0,95% 18%,100% 56%);
+  background:conic-gradient(from -22deg at 49% 100%,#c69586 0deg,#ffe2c7 11deg,#e2b6a5 12deg,#f0d1bb 27deg,#c09287 28deg,#dbad9c 50deg,#b7887e 51deg);
+}
+.tissue i:nth-child(2n) {height:58%;transform:rotate(var(--turn)) rotateX(-27deg);background:conic-gradient(from -24deg at 49% 100%,#af817b,#ebc7b9 16deg,#dcae9d 17deg,#f7d8c5 33deg,#ba8d83 34deg)}
+.tissue i:nth-child(2){--turn:45deg}.tissue i:nth-child(3){--turn:90deg}
+.tissue i:nth-child(4){--turn:135deg}.tissue i:nth-child(5){--turn:180deg}
+.tissue i:nth-child(6){--turn:225deg}.tissue i:nth-child(7){--turn:270deg}
+.tissue i:nth-child(8){--turn:315deg}
+
+.world:not(.open) :is(.lining,.box-rim,.tissue,.floor) {display:none}
+.viewport.handling .dust i, .viewport.handling .heart-fountain i {animation-play-state:paused}
+
+/* Decorative faces do not participate in picking while the camera turns. */
+.bouquet, .heart-fountain, .plinth, .floor, .ribbon-glint {pointer-events:none}
+
+.ambience {
+  position:absolute; left:50%; top:50%; width:0; height:0;
+  transform-style:preserve-3d; pointer-events:none;
+}
+.ambience i {
+  position:absolute; transform-style:preserve-3d;
+  transform:translate3d(var(--px),var(--py),var(--pz)) rotateY(var(--turn));
+}
+.ambience .heart {
+  font:var(--size)/1 Georgia,serif; color:#f4aac1;
+  text-shadow:0 1px #b76589,0 -1px #ffe5df;
+}
+.ambience .heart::after {
+  content:"♥"; position:absolute; inset:0; color:#d781a3;
+  transform:rotateY(90deg) scaleX(.38);
+}
+.ambience .glint, .ambience .glint::after {
+  width:var(--size); height:var(--size); border-radius:50%;
+  background:#fff4db; box-shadow:0 0 4px 1px #f6c2b5aa;
+}
+.ambience .glint::after {content:"";position:absolute;inset:0;transform:rotateY(90deg)}
+@media(prefers-reduced-motion:no-preference) {
+  .ambience .heart {animation:float-around var(--duration) var(--delay) ease-in-out infinite alternate}
+  .viewport.handling .ambience .heart {animation-play-state:paused}
+  @keyframes float-around {
+    from {transform:translate3d(var(--px),var(--py),var(--pz)) rotateY(var(--turn)) rotate(-7deg)}
+    to {transform:translate3d(calc(var(--px) + 8px),calc(var(--py) - 25px),calc(var(--pz) + 10px)) rotateY(calc(var(--turn) + 38deg)) rotate(9deg)}
+  }
 }
